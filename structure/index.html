@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>DC01 structural loads</title>
-<meta name="description" content="Interactive 3D structural load simulation of DC01, a small steel-framed data center in Austin, Texas. Pick weight, south wind, west wind or roof suction, change the wind speed and rack weight, and watch the frame move. An animated sequence compares the frame before and after bracing, bridging and tie-downs, with a check of each part and a tie-down schedule. Also a structural screening or load check dashboard.">
+<meta name="description" content="Interactive 3D structural load simulation of DC01, a small steel-framed data center in Austin, Texas. Pick weight, south wind, west wind or roof suction, change the wind speed and rack weight, and watch the frame move. An animated sequence compares the frame before and after bracing, bridging and tie-downs, with a check of each part. Also a structural screening or load check dashboard.">
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -70,30 +70,11 @@ h1{font-size:clamp(24px,2.6vw,32px)}h2{font-size:clamp(22px,2.2vw,28px)}#view{he
 <section class="band"><div class="in"><h2 id="sum"></h2><p class="dim">Each bar shows how much of the limit is used. The mark at 100% is the most that part should carry or move. The bars follow the wind, vent and rack settings above and use the worst load on each part. <b id="storm"></b></p>
 <div id="rows"></div></div></section>
 
-<section class="band" id="fix"><div class="in"><h2>What was added to the Revit model</h2><p class="dim">Sizes are starting points for a structural engineer.</p><div class="fx">
-<article><h3>Three diagonal braces</h3><p>HSS4×4×1/4 steel tubes in the west wall, beside the office and power room wall, and in the east wall. They come with four new posts and replace six short knee braces.</p></article>
-<article><h3>Joist bridging</h3><p>Three rows of steel angle along the bottoms of all eight roof joists, 5-1/2 ft apart, so they can’t buckle sideways when the roof lifts.</p></article>
-<article><h3>Window and vent framing</h3><p>A 3×3×1/4 steel tube each side of the three large windows, and doubled studs beside the eight wall vents, with a header and sill at each.</p></article>
-<article><h3>Storm-rated vents</h3><p>All 11 vents now call for storm-rated louvers, dampers and hoods, with dampers that spring shut. Products are not selected. Try “Vents stuck open” above to see why closing matters.</p></article>
-<article><h3>Tie-downs</h3><p>Base plates and anchor rods at every post, plus connections at the joists, beams and roof vents. They were sized for the harshest setting here: 119 mph, open land, vents stuck open.</p></article>
-<article><h3>Deeper yard screen footings</h3><p>From 2 ft to 6 ft 6 in at the generator screens, and to 5 ft at the heat pump screens.</p></article></div></div></section>
 
-<section class="band"><div class="in"><h2>Tie-down schedule</h2><p class="dim">Loads are strength-level kip (1 kip is 1,000 lb), per post, joist end or hood unless noted.</p><table class="stack"><thead><tr><th>Mark</th><th>Where</th><th>Uplift</th><th>What holds it</th></tr></thead><tbody>
-<tr><td>TD-1</td><td>Typical posts</td><td>Up to 5.9</td><td>10 × 8 × 3/4 in plate, two 3/4 in anchors, 12 in into the foundation strip</td></tr>
-<tr><td>TD-2</td><td>Existing posts carrying a brace</td><td>Up to 10.2</td><td>10 × 8 × 1 in plate, four 3/4 in anchors, 14 in deep</td></tr>
-<tr><td>TD-3</td><td>New brace posts</td><td>Up to 9.0, with up to 7.6 sideways</td><td>12 × 12 × 1 in plate, four 3/4 in anchors, 14 in deep</td></tr>
-<tr><td>TD-4</td><td>Joist seats</td><td>Up to 3.5</td><td>Fillet welds each side, 1/8 in by 2-1/2 in long</td></tr>
-<tr><td>TD-5</td><td>Post heads and beam ends</td><td>Up to 5.9</td><td>1/4 in cap plate, four 5/8 in bolts</td></tr>
-<tr><td>TD-6</td><td>Roof vent hoods and exhaust fan curb</td><td>0.7, and 0.6 sideways</td><td>Eight steel angle clips each</td></tr>
-<tr><td>TD-7</td><td>Wall stud tracks</td><td>0.25 per foot, sideways</td><td>3/8 in screw anchors every 24 in</td></tr>
-<tr><td>TD-8</td><td>Roof deck</td><td>75 psf rating</td><td>20 gauge or heavier, closer fasteners at edges and corners</td></tr>
-<tr><td>TD-9</td><td>14 outdoor heat pumps</td><td>About 0.6 per anchor</td><td>Four 1/2 in anchors each</td></tr></tbody></table></div></section>
 
-<section class="band" style="padding-top:0"><div class="in"><h2>Still open</h2><ul>
-<li><b>Soil:</b> East Austin has highly expansive clay. Borings may call for drilled piers or a stiffened slab, which would change the anchors.</li>
-<li><b>Engineering:</b> a structural engineer needs to verify sizes, welds, bolts, anchor breakout and the roof deck as the element that carries wind to the braces.</li>
-<li><b>Yard:</b> one generator screen post moved 14 in to clear a buried feeder. The post next to it now carries a longer bay and needs checking.</li>
-<li><b>Harshest storm:</b> with vents stuck open on open land at 114 mph or more, the wall studs are still overloaded.</li></ul></div></section>
+
+
+
 
 <section class="band"><div class="in two">
 <div><h2>Loads used for Austin</h2><table><tbody id="loads"></tbody></table></div>

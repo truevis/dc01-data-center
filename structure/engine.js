@@ -103,7 +103,7 @@ function run(o){
   const foam=rack/(2.13*5.44)+100,fc=25*144/3;
   add('slab','slab','Floor under the server racks',foam/fc,`${f0(foam)} psf on the foam`,`${f0(fc)} psf long-term, 25 psi foam`,`20 racks at ${f0(rack)} lb. Slab reinforcement, rolling loads and joints are not checked.`);
   const bear=((D+Lr)*11.9+10*Hs+1.5*1.83*150+100*1.5)/1.5;
-  add('foot','foot','Foundation strips carrying weight',bear/1500,`${f0(bear)} psf on the soil`,'1,500 psf, code default for clay','Weight alone is fine. Swelling clay and wind uplift are separate problems, listed below.');
+  add('foot','foot','Foundation strips carrying weight',bear/1500,`${f0(bear)} psf on the soil`,'1,500 psf, code default for clay','Weight alone is fine. Swelling clay is not part of this check.');
   /* anchorage demands */
   const postUp=Math.max(0,ju.up*L/2/1000),bu=fix?Math.max(...BAYS.map((b,i)=>.6*F[i]*G.beamC/b.w)):.6*F[m]*G.beamC/22.65;
   const hood=qd*1.5*25-.9*350,hoodS=qd*1.9*12,cz=(z,g)=>qd*(g*(z?.9:1)+gi);

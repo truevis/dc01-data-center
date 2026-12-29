@@ -413,7 +413,7 @@ function showInfo(){
   if(!selected){
     $("info").innerHTML = `<h3>Properties</h3><p id="hint">Click any element in the model to read its Revit properties.</p>
       <p id="hint">Drag to orbit, right-drag to pan, scroll or pinch to zoom.</p>
-      <p>This model is a preliminary design. Many equipment and route items are geometric reservations; check each element's Comments before relying on it.</p>`;
+      <p>This model is a preliminary design. Many equipment and route items are geometric reservations.</p>`;
     return;
   }
   const e = selected, i = E.indexOf(e);
