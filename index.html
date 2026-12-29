@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DC01 small-town data center</title>
+<meta name="description" content="One page about DC01, a small prefabricated data center. Opens with a promotional brochure for towns with a rendering, floor plan and elevations, then an interactive 3D building model from Revit, an animated airflow and rack cooling simulation, and an animated structural load simulation with wind, weight and roof suction.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+
+/* layout: full-bleed model; layers rail left, inspector right, tool strip along the bottom */
+:root{--bg:#e8ecef;--panel:#ffffff;--ink:#17222b;--muted:#5c6b77;--line:#d3dae0;--accent:#0b6e99;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;--head:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161c;--panel:#18222a;--ink:#e3eaef;--muted:#93a4b0;--line:#2b3a45;--accent:#52b8e0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161c;--panel:#18222a;--ink:#e3eaef;--muted:#93a4b0;--line:#2b3a45;--accent:#52b8e0;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans)}
+#app{display:grid;grid-template:auto 1fr auto/272px 1fr 320px;height:min(88vh,900px);min-height:520px;position:relative}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.appname{font:600 17px var(--head);margin:0;letter-spacing:.01em}
+#count{font:12px var(--mono);color:var(--muted)}
+#presets{display:flex;flex-wrap:wrap;gap:4px}
+button,select,input[type=search]{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:4px 9px}
+button{cursor:pointer}
+button:hover{border-color:var(--accent)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#app aside{background:var(--panel);overflow:auto;padding:10px 12px;min-height:0}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line)}
+#stage{position:relative;min-width:0;min-height:0}
+#stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:7px 14px;background:var(--panel);border-top:1px solid var(--line)}
+.water{display:flex;gap:6px;align-items:center;color:var(--muted)}.water[hidden]{display:none}
+footer label{display:flex;gap:6px;align-items:center;color:var(--muted)}
+input[type=range]{width:120px;accent-color:var(--accent)}
+h2{font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px}
+#search{width:100%}
+.row{display:flex;gap:6px;align-items:center;padding:1px 0}
+.row label{flex:1;display:flex;gap:6px;align-items:center;min-width:0;cursor:pointer}
+.row label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{font:11px var(--mono);color:var(--muted)}
+.row button{padding:0 6px;font-size:11px;visibility:hidden}
+.row:hover button,.row button:focus-visible{visibility:visible}
+@media (hover:none){.row button{visibility:visible}}
+.sw{width:9px;height:9px;border-radius:2px;flex:none}
+details>summary{cursor:pointer;list-style-position:outside}
+details .kids{padding-left:18px}
+.disc{display:flex;gap:4px;align-items:flex-start}
+.disc details{flex:1;min-width:0}
+.list button{display:block;width:100%;text-align:left;border:0;padding:2px 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list button:hover{background:var(--bg)}
+#info h3{font:600 15px var(--head);margin:0 0 4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}
+td{border-top:1px solid var(--line);padding:3px 0;vertical-align:top;overflow-wrap:anywhere}
+td:first-child{color:var(--muted);width:45%;padding-right:8px}
+td:last-child{font-family:var(--mono);font-size:12px}
+.actions{display:flex;gap:6px;margin:8px 0}
+#hint{color:var(--muted)}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font:12px var(--mono);pointer-events:none;white-space:nowrap}
+#msg:empty{display:none}
+.drawer{display:none}
+/* the presentation sheet: printed-drawing look, always on white paper */
+#proposal{--rule:#141414;background:#fff;color:#141414;color-scheme:light;border-top:3px solid #141414;font-size:14px;line-height:1.55}
+#proposal .pages{padding:28px 28px 40px;min-width:0;max-width:1240px;width:100%;margin:0 auto}
+#proposal h1{font:600 34px/1.12 var(--head);text-transform:none;letter-spacing:0;color:inherit;margin:0 0 6px;text-wrap:balance}
+#proposal .lede{font-size:17px;max-width:62ch;margin:0 0 22px}
+#proposal h3{font:600 20px var(--head);margin:34px 0 12px;border-bottom:2px solid var(--rule);padding-bottom:4px}
+#proposal .row2,#proposal .row3{display:grid;gap:26px 22px;align-items:end}
+#proposal .row2{grid-template-columns:1fr 1fr}
+#proposal .row3{grid-template-columns:1.15fr 1fr .85fr}
+#proposal figure{margin:0;min-width:0}
+#proposal canvas,#proposal img{display:block;width:100%;height:auto}
+#proposal figcaption{margin:6px 0 0;font:600 17px var(--head);text-transform:uppercase;border-bottom:2px solid var(--rule);display:inline-block;padding:0 14px 1px 0}
+#proposal figcaption small{display:block;font:500 11px var(--sans);text-transform:none;color:#555}
+#proposal .reasons{display:grid;grid-template-columns:repeat(3,1fr);gap:0 26px;margin:0;padding:0;list-style:none}
+#proposal .reasons li{border-top:1px solid var(--rule);padding:12px 0 18px}
+#proposal .reasons b{display:block;font:600 18px var(--head);margin-bottom:4px}
+#proposal .ask{border:2px solid var(--rule);padding:18px 22px;margin-top:30px}
+#proposal .ask h3{margin-top:0}
+#proposal .note{color:#555;font-size:12px;margin-top:14px}
+@media (max-width:1000px){
+  #proposal .row3,#proposal .reasons{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  #proposal .pages{padding:20px 14px 30px}
+  #proposal h1{font-size:27px}
+  #proposal .row2,#proposal .row3,#proposal .reasons{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  #app{grid-template:auto 1fr auto/1fr}
+  #app aside{display:none;position:absolute;z-index:2;top:0;bottom:0;width:min(320px,88vw);box-shadow:0 0 24px #0006}
+  #left{left:0} #right{right:0}
+  #app aside.open{display:block}
+  .drawer{display:inline-block}
+}
+
+/* the combined page around the viewer */
+html{scroll-padding-top:48px}
+body{overflow-x:clip}
+#contents{position:sticky;top:0;z-index:5;display:flex;gap:2px;overflow-x:auto;background:#141414;color:#fff;padding:0 max(14px,calc((100vw - 1212px)/2));font:500 15px var(--sans)}
+#contents a{flex:none;color:#d6dadd;text-decoration:none;padding:12px 14px;border-bottom:3px solid transparent}
+#contents a:first-child{margin-left:-14px}
+#contents a:hover{color:#fff}
+#contents a[aria-current]{color:#fff;border-color:#fff}
+#contents a:focus-visible{outline-offset:-3px;outline-color:#fff}
+#proposal{border-top:0}
+.part{background:var(--panel);border-top:3px solid var(--ink)}
+.part>.intro{max-width:1240px;margin:0 auto;padding:36px 28px 22px}
+.part>.intro h2{font:600 34px/1.12 var(--head);text-transform:none;letter-spacing:0;color:var(--ink);margin:0 0 8px}
+.part>.intro p{font-size:17px;line-height:1.5;max-width:66ch;margin:0 0 6px}
+.part>.intro p.how{font-size:14px;color:var(--muted)}
+.part iframe{display:block;width:100%;border:0;box-shadow:0 -1px var(--line);background:var(--panel)}
+#airflowFrame{height:min(88vh,860px);min-height:620px}
+#structureFrame{height:3600px}
+#app{border-block:1px solid var(--line)}
+#end{padding:24px 28px 40px;background:#141414;color:#d6dadd;font-size:14px}
+#end p{max-width:1184px;margin:0 auto}
+.touch{display:none}
+@media (pointer:coarse){.touch{display:inline}.mouse{display:none}}
+@media (max-width:640px){.part>.intro{padding:26px 14px 16px}.part>.intro h2{font-size:27px}#end{padding:20px 14px 32px}#contents a{padding:12px 10px}#contents a:first-child{margin-left:-10px}}
+</style>
+</head>
+<body>
+<nav id="contents" aria-label="Sections">
+  <a id="toProposal" href="#proposal">Brochure</a><a href="#design">Building design</a><a href="#airflow">Airflow</a><a href="#structure">Structure</a>
+</nav>
+<section id="proposal" aria-labelledby="proposalTitle">
+<div class="pages">
+  <h1 id="proposalTitle">A small data center that fits in a town</h1>
+  <p class="lede">One storey, about <span data-fact="length">64</span> by <span data-fact="width">24</span> feet and <span data-fact="height">14</span> feet high: a building on the scale of a house, not a warehouse. We are looking for a town that would like to have it.</p>
+  <figure><img src="cover-rendering.jpg" width="1672" height="941" alt="Rendering of the data center from the south-west at golden hour"><figcaption>View from the south-west<small>Cover rendering from the drawing set. Preliminary design; surroundings and finishes are illustrative, and the fresh-air vents are not shown.</small></figcaption></figure>
+  <h3>Why it suits a town</h3>
+  <ul class="reasons">
+    <li><b>Small footprint</b>A single low building that can sit on a modest parcel, with its equipment in compact yards beside it.</li>
+    <li><b>No cooling tower</b>Cooling is by air-cooled refrigerant units. The design has no cooling tower or evaporative system. Plumbing serves the staff: kitchen, restroom, shower and refrigerator.</li>
+    <li><b>Screened and planted</b>Stone-look insulated wall panels, canopied doors, louvred screens at the equipment yards and <span data-fact="planting">24</span> shrubs and grasses in planting beds.</li>
+    <li><b>A place people work</b>An office, a kitchen and break room, and a restroom with a shower, alongside the compute and power rooms.</li>
+    <li><b>Backup power on site</b>A battery supply bridges to a natural gas standby generator. The design has no diesel fuel tank.</li>
+    <li><b>A modest, stated load</b>The design powers 8 racks, 40 kW of computing equipment, out of <span data-fact="racks">20</span> rack positions. Powering more would take further design and a new review.</li>
+  </ul>
+  <h3>The building</h3>
+  <div class="row2"><figure><canvas data-fig="aerial" role="img" aria-label="Aerial perspective"></canvas><figcaption>Aerial perspective<small>Looking north-west</small></figcaption></figure><figure><canvas data-fig="cutaway" role="img" aria-label="Inside"></canvas><figcaption>Inside<small>Roof removed: rooms, racks and staff space</small></figcaption></figure></div>
+  <h3>Drawings</h3>
+  <figure><canvas data-fig="plan" role="img" aria-label="Floor plan"></canvas><figcaption>Floor plan<small>Cut 4 feet above the floor. North is up.</small></figcaption></figure>
+  <div class="row2" style="margin-top:26px"><figure><canvas data-fig="south" role="img" aria-label="South elevation"></canvas><figcaption>South elevation<small>Dimensions in feet and inches</small></figcaption></figure><figure><canvas data-fig="north" role="img" aria-label="North elevation"></canvas><figcaption>North elevation<small>Dimensions in feet and inches</small></figcaption></figure><figure><canvas data-fig="east" role="img" aria-label="East elevation"></canvas><figcaption>East elevation<small>Dimensions in feet and inches</small></figcaption></figure><figure><canvas data-fig="west" role="img" aria-label="West elevation"></canvas><figcaption>West elevation<small>Dimensions in feet and inches</small></figcaption></figure></div>
+  <div class="ask">
+    <h3>What we are asking of the town</h3>
+    <p>No site has been chosen. We would like to choose one together, and then study it openly: access and zoning, the utility connections it would need, sound at the property line, drainage and planting.</p>
+    <p class="note">This is a preliminary design for discussion. Engineering, code review and permits are still ahead, and nothing here is for construction.</p>
+  </div>
+</div>
+</section>
+<section class="part" id="design" aria-labelledby="designTitle">
+<div class="intro"><h2 id="designTitle">Building design</h2>
+<p>The whole building in 3D, exported from the Revit model. Switch between systems, cut a section, or pick any part to read its properties.</p>
+<p class="how"><span class="mouse">Drag to turn. Click the model, then scroll to zoom.</span><span class="touch">Use two fingers to turn and zoom. Tap a part to pick it.</span></p></div>
+<div id="app">
+<header>
+  <b class="appname">Revit model</b>
+  <span id="count">Loading model…</span>
+  <nav id="presets" aria-label="Views"></nav>
+  <button class="drawer" id="openLeft">Layers</button>
+  <button class="drawer" id="openRight">Properties</button>
+</header>
+<aside id="left" aria-label="Layers">
+  <input type="search" id="search" placeholder="Find by name, mark or circuit" aria-label="Find elements">
+  <div class="list" id="results"></div>
+  <h2>Levels</h2><div id="levels"></div>
+  <h2>Disciplines and types</h2><div id="layers"></div>
+  <h2>Systems and circuits</h2><div class="list" id="systems"></div>
+</aside>
+<main id="stage"><div id="msg" role="status">Unpacking geometry…</div></main>
+<aside id="right" aria-label="Properties"><div id="info"></div></aside>
+<footer>
+  <span id="cams"></span>
+  <label>Colour <select id="colorBy"><option value="d">by discipline</option><option value="col">by Revit material</option><option value="lv">by level</option></select></label>
+  <span class="water"><i class="sw" style="background:#e8192c"></i>Hot water <i class="sw" style="background:#1b63e8"></i>Cold water</span>
+  <label>Cut <select id="axis"><option value="">off</option><option value="z">from the top</option><option value="y">from the north</option><option value="x">from the east</option></select><input type="range" id="cut" min="0" max="1000" value="600" aria-label="Cut position"></label>
+  <label><input type="checkbox" id="ghost"> Show hidden as ghost</label>
+  <button id="measure" aria-pressed="false">Measure</button>
+  <button id="reset">Show everything</button>
+</footer>
+</div>
+</section>
+<section class="part" id="airflow" aria-labelledby="airflowTitle">
+<div class="intro"><h2 id="airflowTitle">Airflow simulation</h2>
+<p>How the wall-mounted cooling units and fresh-air vents keep the racks cool. The design powers 8 racks. The simulation opens with all 20 rack positions running, which is a heavier case than the design.</p>
+<p class="how">Coarse estimate from assumed equipment figures, not an engineer’s study. The assumptions are listed in the panel. <span class="mouse">Click the view, then scroll to zoom.</span><span class="touch">Use two fingers to turn and zoom.</span></p></div>
+<iframe id="airflowFrame" src="airflow/index.html" title="Airflow simulation" loading="lazy"></iframe>
+</section>
+<section class="part" id="structure" aria-labelledby="structureTitle">
+<div class="intro"><h2 id="structureTitle">Structural load simulation</h2>
+<p>How the frame, walls, roof and foundation respond to weight and wind.</p>
+<p class="how">Preliminary screening, not an engineer’s design or a code compliance check.</p></div>
+<iframe id="structureFrame" src="structure/index.html" title="Structural load simulation" loading="lazy"></iframe>
+</section>
+<footer id="end"><p>DC01 is a preliminary design for discussion. No site has been chosen, and nothing here is for construction.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+"use strict";
+{
+  const links = [...document.querySelectorAll("#contents a")], parts = links.map(a => document.querySelector(a.getAttribute("href")));
+  links.forEach((a, i) => a.addEventListener("click", ev => { ev.preventDefault(); parts[i].scrollIntoView(); }));
+  const mark = () => {
+    let now = 0; parts.forEach((p, i) => { if(p.getBoundingClientRect().top < innerHeight * .4) now = i; });
+    links.forEach((a, i) => i === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  };
+  addEventListener("scroll", mark, {passive: true}); mark();
+
+  const frames = [...document.querySelectorAll(".part iframe")], root = document.documentElement;
+  const theme = f => f.contentWindow?.postMessage({dc01theme: root.dataset.theme || ""}, "*");
+  frames.forEach(f => f.addEventListener("load", () => theme(f)));
+  new MutationObserver(() => frames.forEach(theme)).observe(root, {attributes: true, attributeFilter: ["data-theme"]});
+  addEventListener("message", ev => {
+    const f = frames.find(x => x.contentWindow === ev.source), h = Number(ev.data?.dc01height);
+    if(!f || !(h > 200 && h < 20000)) return;
+    // on a wide screen the airflow panel fills a fixed frame; stacked on a phone it follows its content
+    f.style.height = f.id === "airflowFrame" && f.clientWidth > 820 ? "" : h + 1 + "px";
+  });
+}
+</script>
+<script src="friendly.js"></script>
+<script src="data.js"></script>
+<script src="presentation.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const COLORS = {"Architecture":"#a9b4bd","Structure":"#8a6fb3","HVAC":"#2f9e8f","Cooling":"#2b8ad6","Piping and plumbing":"#c4742b",
+  "Electrical":"#d9a514","IT racks":"#d2455a","Fire":"#a43fc4","Security and controls":"#7c8b2f","Data and network":"#4a63c8",
+  "Penetrations and seals":"#c655a0","Site":"#6f9a5b","Rooms and spaces":"#7fb8d8","Massing studies":"#9a9a9a","Other":"#777777"};
+const HOT_WATER = "#e8192c", COLD_WATER = "#1b63e8";
+const LEVEL_COLORS = ["#2b8ad6","#2f9e8f","#d9a514","#d2455a","#8a6fb3"];
+const SHELL = ["Walls","Floors","Roofs","Ceilings","Doors","Windows"];
+const PRESETS = {
+  "Whole building": {on: d => !["Massing studies","Rooms and spaces"].includes(d)},
+  "Inside": {on: d => !["Massing studies","Rooms and spaces"].includes(d), off:["Roofs","Ceilings"], offName:/^DC01 (Roof|Staff roof|AW-)/, faint:["Walls","Toposolid"]},
+  "IT and power": {only:["IT racks","Electrical","Data and network"], context:true},
+  "Cooling and air": {only:["Cooling","HVAC"], context:true},
+  "Piping": {only:["Piping and plumbing","Fire"], also: e => e.s.some(s => /^Domestic (Hot|Cold) Water/.test(s)), context:true},
+  "Structure": {only:["Structure"], context:true},
+  "Penetrations": {only:["Penetrations and seals"], context:true},
+  "Rooms": {only:["Rooms and spaces"], context:true}
+};
+
+let E = [], meshes = [], levels = [], hidden = new Set(), faint = new Set(), selected = null, box, scene, camera, renderer, controls;
+const plane = new THREE.Plane(new THREE.Vector3(0,0,-1), 1e9);
+const matCache = new Map(), measurePts = [];
+let measuring = false, measureLine = null, dirty = true;
+
+async function unpack(b64){
+  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+
+// Revit's planting families export as flat placeholder cut-outs, so the viewer draws its own leafy shrub
+// inside the same footprint and height. Only the look changes; the element and its properties are Revit's.
+function leafyShrub(seed){
+  let n = seed * 9301 + 49297;
+  const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  const pos = [], col = [], c = new THREE.Color();
+  const greens = ["#2f5d2a","#3f7a33","#56913c","#6fa548","#87b557"];
+  const tri = (a, b, d) => { pos.push(a.x,a.y,a.z, b.x,b.y,b.z, d.x,d.y,d.z); for(let i = 0; i < 3; i++) col.push(c.r, c.g, c.b); };
+  const rand = () => new THREE.Vector3(rnd()*2-1, rnd()*2-1, rnd()*2-1).normalize();
+  // overlapping clumps of leaves within a unit box: x and y in -0.5..0.5, z in 0..1
+  const clumps = [[0,0,.42,.36]];
+  for(let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2 + rnd(); clumps.push([Math.cos(a)*.24, Math.sin(a)*.24, .26 + rnd()*.3, .2 + rnd()*.07]); }
+  clumps.push([rnd()*.1-.05, rnd()*.1-.05, .72, .24]);
+  for(const [x, y, z, r] of clumps){
+    const mid = new THREE.Vector3(x, y, z);
+    const core = new THREE.IcosahedronGeometry(r * .7, 0).attributes.position;
+    c.set("#2c5427");
+    for(let i = 0; i < core.count; i += 3) tri(...[0,1,2].map(k => new THREE.Vector3().fromBufferAttribute(core, i+k).add(mid)));
+    for(let i = 0; i < 110; i++){
+      const out = rand(), at = mid.clone().addScaledVector(out, r * (.75 + rnd()*.35));
+      if(at.z < .02) at.z = .02 + rnd()*.05;
+      const u = rand().cross(out).normalize().multiplyScalar(.045 + rnd()*.025), v = out.clone().cross(u).multiplyScalar(.55);
+      c.set(greens[Math.min(4, Math.floor(rnd()*3 + at.z*2.5))]);
+      tri(at.clone().add(u), at.clone().add(v), at.clone().sub(u));
+      tri(at.clone().sub(u), at.clone().sub(v), at.clone().add(u));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.computeBoundingBox();
+  // stretch to fill the unit box exactly
+  const b = g.boundingBox, size = b.getSize(new THREE.Vector3()), centre = b.getCenter(new THREE.Vector3());
+  g.translate(-centre.x, -centre.y, -b.min.z).scale(1/size.x, 1/size.y, 1/size.z);
+  return g;
+}
+
+function plantShrubs(){
+  E.forEach((e,i) => {
+    if(e.c !== "Planting" || !/shrub/i.test(e.n)) return;
+    const old = meshes[i].geometry; old.computeBoundingBox();
+    const b = old.boundingBox, size = b.getSize(new THREE.Vector3()), centre = b.getCenter(new THREE.Vector3());
+    meshes[i].geometry = leafyShrub(i + 1).scale(size.x, size.y, size.z).translate(centre.x, centre.y, b.min.z);
+  });
+}
+
+function material(color, mode, leaves){
+  leaves = leaves && !mode;
+  if(leaves) color = "#ffffff";
+  const key = color + mode + (leaves ? "leaves" : "");
+  if(!matCache.has(key)){
+    const see = mode === "faint" ? .13 : mode === "ghost" ? .045 : mode === "room" ? .28 : 1;
+    matCache.set(key, new THREE.MeshPhongMaterial({shininess: 8, vertexColors: leaves, color: mode === "sel" ? "#ff2fb3" : color, emissive: mode === "sel" ? "#66003f" : "#000000",
+      transparent: see < 1, opacity: see, depthWrite: see === 1, flatShading: true, side: THREE.DoubleSide, clippingPlanes: [plane]}));
+  }
+  return matCache.get(key);
+}
+
+function baseColor(e){
+  const by = $("colorBy").value;
+  if(by === "col") return e.col;
+  if(by === "lv") return LEVEL_COLORS[Math.max(0, levels.findIndex(l => l[0] === e.lv)) % LEVEL_COLORS.length];
+  if(["Pipes","Pipe Fittings","Pipe Accessories"].includes(e.c)){
+    // only pipes, fittings and valves are coloured by water system; fixtures and equipment keep the group colour
+    const hot = e.s.some(s => /^Domestic Hot Water/.test(s)), cold = e.s.some(s => /^Domestic Cold Water/.test(s));
+    if(hot !== cold) return hot ? HOT_WATER : COLD_WATER;
+  }
+  return COLORS[e.d] || "#777777";
+}
+
+function paint(){
+  let shown = 0;
+  document.querySelector(".water").hidden = $("colorBy").value !== "d";
+  const ghostOn = $("ghost").checked;
+  E.forEach((e,i) => {
+    const m = meshes[i], off = hidden.has(i);
+    m.visible = !off || ghostOn;
+    const mode = e === selected && !off ? "sel" : off ? "ghost" : faint.has(i) ? "faint" : e.d === "Rooms and spaces" ? "room" : "";
+    m.material = material(baseColor(e), mode, !!m.geometry.attributes.color && $("colorBy").value !== "lv");
+    if(!off) shown++;
+  });
+  $("count").textContent = `${shown.toLocaleString("en-US")} of ${E.length.toLocaleString("en-US")} elements shown`;
+  syncChecks();
+  dirty = true;
+}
+
+function syncChecks(){
+  document.querySelectorAll("input[data-ids]").forEach(cb => {
+    const ids = groups[cb.dataset.ids], n = ids.filter(i => !hidden.has(i)).length;
+    cb.checked = n > 0; cb.indeterminate = n > 0 && n < ids.length;
+  });
+}
+
+const groups = {};
+function group(key, test){ groups[key] = E.map((e,i) => test(e) ? i : -1).filter(i => i >= 0); return key; }
+
+function isolate(ids){
+  const keep = new Set(ids);
+  hidden = new Set(E.map((_,i) => i).filter(i => !keep.has(i)));
+  faint.clear(); clearPreset(); paint();
+}
+
+function clearPreset(){ document.querySelectorAll("#presets button").forEach(b => b.setAttribute("aria-pressed","false")); }
+
+function applyPreset(name){
+  const p = PRESETS[name];
+  hidden.clear(); faint.clear(); selected = null;
+  E.forEach((e,i) => {
+    if(p.only){
+      if(!p.only.includes(e.d) && !p.also?.(e)){
+        if(p.context && ["Walls","Floors"].includes(e.c)) faint.add(i); else hidden.add(i);
+      }
+    } else {
+      if(!p.on(e.d) || (p.off||[]).includes(e.c) || p.offName?.test(e.n)) hidden.add(i);
+      if((p.faint||[]).includes(e.c)) faint.add(i);
+    }
+  });
+  clearPreset();
+  document.querySelector(`#presets [data-p="${name}"]`).setAttribute("aria-pressed","true");
+  showInfo(); paint();
+}
+
+function row(key, label, color){
+  return `<div class="row"><label><input type="checkbox" id="c-${esc(key)}" data-ids="${esc(key)}">${color?`<i class="sw" style="background:${color}"></i>`:""}<span title="${esc(label)}">${esc(label)}</span></label><small>${groups[key].length}</small><button data-only="${esc(key)}">only</button></div>`;
+}
+
+function buildPanels(){
+  $("presets").innerHTML = Object.keys(PRESETS).map(n => `<button data-p="${n}" aria-pressed="false">${n}</button>`).join("");
+  $("levels").innerHTML = [...levels.map(l => l[0]), "Unassigned"].filter(n => E.some(e => e.lv === n))
+    .map(n => row(group("lv|"+n, e => e.lv === n), n)).join("");
+  const discs = [...new Set(E.map(e => e.d))].sort();
+  $("layers").innerHTML = discs.map(d => {
+    const dk = group("d|"+d, e => e.d === d);
+    const cats = [...new Set(groups[dk].map(i => E[i].c))].sort();
+    return `<div class="disc"><details><summary>${row(dk, d, COLORS[d])}</summary><div class="kids">${cats.map(c => row(group("c|"+d+"|"+c, e => e.d === d && e.c === c), c)).join("")}</div></details></div>`;
+  }).join("");
+  const sys = [...new Set(E.flatMap(e => e.s))].sort((a,b) => a.localeCompare(b, "en", {numeric:true}));
+  $("systems").innerHTML = sys.map(s => `<button data-only="${esc(group("s|"+s, e => e.s.includes(s)))}">${esc(s)} <small>${groups["s|"+s].length}</small></button>`).join("");
+  $("cams").innerHTML = ["Iso","Top","South","East"].map(v => `<button data-cam="${v}">${v}</button>`).join(" ");
+}
+
+function ftin(m){
+  let inches = Math.round(m / 0.0254);
+  if(!inches && m > .001) return "under 1″";
+  const ft = Math.floor(inches / 12); inches -= ft * 12;
+  return `${ft}′ ${inches}″`;
+}
+
+function sizeOf(i){ const b = new THREE.Box3().setFromObject(meshes[i]).getSize(new THREE.Vector3()); return `${ftin(b.x)} × ${ftin(b.y)} × ${ftin(b.z)}`; }
+
+function table(obj){ return `<table>${Object.entries(obj).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`; }
+
+function showInfo(){
+  if(!selected){
+    $("info").innerHTML = `<h3>Properties</h3><p id="hint">Click any element in the model to read its Revit properties.</p>
+      <p id="hint">Drag to orbit, right-drag to pan, scroll or pinch to zoom.</p>
+      <p>This model is a preliminary design. Many equipment and route items are geometric reservations; check each element's Comments before relying on it.</p>`;
+    return;
+  }
+  const e = selected, i = E.indexOf(e);
+  const open = ["Identity Data","Dimensions","Mechanical","Electrical","Electrical - Loads","Constraints"];
+  $("info").innerHTML = `<h3>${esc(e.n)}</h3>
+    <div class="actions"><button id="zoom">Zoom to</button><button id="only">Show only this</button><button id="hide">Hide</button></div>
+    ${table({Category:e.c, Discipline:e.d, Level:e.lv, Systems:e.s.join(", ")||"None", "Revit element ID":e.tag||"None", "IFC class":e.cls, "IFC GUID":e.guid, "Extent E × N × up":sizeOf(i)})}
+    ${Object.entries(e.p).map(([name,props]) => `<details ${open.includes(name)?"open":""}><summary><h2 style="display:inline-block">${esc(name)}</h2></summary>${table(props)}</details>`).join("")}`;
+  $("zoom").onclick = () => frame([i]);
+  $("only").onclick = () => isolate([i]);
+  $("hide").onclick = () => { hidden.add(i); selected = null; showInfo(); paint(); };
+}
+
+function select(i, zoom){
+  selected = E[i];
+  hidden.delete(i);
+  showInfo(); paint();
+  if(zoom) frame([i]);
+}
+
+function frame(ids, dir){
+  const b = new THREE.Box3();
+  ids.forEach(i => b.expandByObject(meshes[i]));
+  if(b.isEmpty()) return;
+  const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length() / 2, 1);
+  const d = dir ? new THREE.Vector3(...dir).normalize() : camera.position.clone().sub(controls.target).normalize();
+  const half = Math.tan(camera.fov * Math.PI / 360) * Math.min(1, camera.aspect);
+  controls.target.copy(c);
+  camera.position.copy(c).addScaledVector(d, r / half * .95);
+  controls.update(); dirty = true;
+}
+function visibleBuilding(){
+  const ids = E.map((e,i) => i).filter(i => !hidden.has(i) && !["Site","Massing studies"].includes(E[i].d));
+  return ids.length ? ids : E.map((_,i) => i);
+}
+
+function updateCut(){
+  const a = $("axis").value;
+  if(!a){ plane.constant = 1e9; plane.normal.set(0,0,-1); }
+  else{
+    plane.normal.set(a==="x"?-1:0, a==="y"?-1:0, a==="z"?-1:0);
+    plane.constant = box.min[a] + (box.max[a] - box.min[a]) * $("cut").value / 1000;
+  }
+  dirty = true;
+}
+
+function clearMeasure(){
+  measurePts.length = 0;
+  if(measureLine){ scene.remove(measureLine); measureLine = null; }
+  $("msg").textContent = measuring ? "Click the first point" : "";
+  dirty = true;
+}
+
+function pick(ev){
+  const r = renderer.domElement.getBoundingClientRect();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1), camera);
+  const live = meshes.filter((m,i) => !hidden.has(i) && !faint.has(i));
+  let hits = ray.intersectObjects(live, false).filter(h => plane.distanceToPoint(h.point) >= -1e-4);
+  if(!hits.length) hits = ray.intersectObjects(meshes.filter((m,i) => !hidden.has(i)), false).filter(h => plane.distanceToPoint(h.point) >= -1e-4);
+  return hits[0];
+}
+
+function onClick(ev){
+  const hit = pick(ev);
+  if(!measuring){
+    if(hit) select(meshes.indexOf(hit.object)); else { selected = null; showInfo(); paint(); }
+    return;
+  }
+  if(!hit) return;
+  // snap to a corner of the clicked triangle when the click is near one
+  const pos = hit.object.geometry.attributes.position;
+  let p = hit.point.clone(), best = .25;
+  for(const k of [hit.face.a, hit.face.b, hit.face.c]){
+    const v = new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(hit.object.matrixWorld);
+    const d = v.distanceTo(hit.point);
+    if(d < best){ best = d; p = v; }
+  }
+  if(measurePts.length === 2) clearMeasure();
+  measurePts.push(p);
+  if(measurePts.length === 1){ $("msg").textContent = "Click the second point"; }
+  else{
+    measureLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(measurePts), new THREE.LineBasicMaterial({color:"#ff2fb3", depthTest:false}));
+    measureLine.renderOrder = 9; scene.add(measureLine);
+    const [a,b] = measurePts;
+    $("msg").textContent = `${ftin(a.distanceTo(b))} · rise ${ftin(Math.abs(b.z - a.z))}`;
+    dirty = true;
+  }
+}
+
+function wire(){
+  document.addEventListener("click", ev => {
+    const t = ev.target.closest("button"); if(!t) return;
+    if(t.dataset.p){ applyPreset(t.dataset.p); frame(visibleBuilding()); }
+    else if(t.dataset.only){ ev.preventDefault(); selected = null; showInfo(); isolate(groups[t.dataset.only]); frame(groups[t.dataset.only]); }
+    else if(t.dataset.cam) frame(visibleBuilding(), {Iso:[-1,-1.15,.85], Top:[0,-.001,1], South:[0,-1,.05], East:[1,0,.05]}[t.dataset.cam]);
+    else if(t.dataset.el) select(+t.dataset.el, true);
+  });
+  document.addEventListener("change", ev => {
+    const k = ev.target.dataset.ids; if(!k) return;
+    groups[k].forEach(i => { ev.target.checked ? hidden.delete(i) : hidden.add(i); faint.delete(i); });
+    clearPreset(); paint();
+  });
+  $("search").oninput = () => {
+    const q = $("search").value.trim().toLowerCase();
+    if(q.length < 2){ $("results").innerHTML = ""; return; }
+    const found = E.map((e,i) => [e,i]).filter(([e]) => [e.n, e.tag, e.c, ...e.s, e.p["Identity Data"]?.Mark || ""].join(" ").toLowerCase().includes(q));
+    group("q|", e => found.some(f => f[0] === e));
+    $("results").innerHTML = found.length
+      ? `<button data-only="q|"><b>Show only these ${found.length}</b></button>` + found.slice(0,40).map(([e,i]) => `<button data-el="${i}">${esc(e.n)} <small>${esc(e.tag)}</small></button>`).join("")
+      : "<p>Nothing matches. Try a mark such as CS-02 or a type such as duct.</p>";
+  };
+  $("colorBy").onchange = paint;
+  $("ghost").onchange = paint;
+  $("axis").onchange = updateCut;
+  $("cut").oninput = updateCut;
+  $("measure").onclick = () => { measuring = !measuring; $("measure").setAttribute("aria-pressed", measuring); clearMeasure(); };
+  $("reset").onclick = () => {
+    hidden.clear(); faint.clear(); selected = null; clearPreset();
+    $("axis").value = ""; updateCut(); clearMeasure(); showInfo(); paint(); frame(E.map((_,i) => i));
+  };
+  $("openLeft").onclick = () => { $("left").classList.toggle("open"); $("right").classList.remove("open"); };
+  $("openRight").onclick = () => { $("right").classList.toggle("open"); $("left").classList.remove("open"); };
+  let down = null;
+  renderer.domElement.addEventListener("pointerdown", ev => { down = [ev.clientX, ev.clientY]; $("left").classList.remove("open"); $("right").classList.remove("open"); });
+  renderer.domElement.addEventListener("pointerup", ev => { if(down && ev.button === 0 && Math.hypot(ev.clientX-down[0], ev.clientY-down[1]) < 5) onClick(ev); });
+}
+
+async function main(){
+  const meta = JSON.parse(new TextDecoder().decode(await unpack(DC01_META)));
+  const geo = await unpack(DC01_GEO);
+  E = meta.elements; levels = meta.levels;
+  const shapes = meta.geoms.map(([off, nv, ni]) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(geo, off, nv*3), 3));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(geo, off + nv*12, ni), 1));
+    return g;
+  });
+  const stage = $("stage");
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.localClippingEnabled = true;
+  stage.appendChild(renderer.domElement);
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(40, 1, .1, 5000);
+  camera.up.set(0,0,1);
+  camera.position.set(-40,-46,34);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  pageFriendly(stage, controls);
+  controls.addEventListener("change", () => dirty = true);
+  scene.add(new THREE.HemisphereLight("#ffffff", "#55606a", .85));
+  const sun = new THREE.DirectionalLight("#ffffff", .5); sun.position.set(-3,-5,8); scene.add(sun);
+  meshes = E.map(e => {
+    const m = new THREE.Mesh(shapes[e.g]);
+    m.matrixAutoUpdate = false; m.matrix.fromArray(e.m); scene.add(m); m.updateMatrixWorld(true);
+    return m;
+  });
+  plantShrubs();
+  box = new THREE.Box3(); meshes.forEach(m => box.expandByObject(m));
+  const size = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+  };
+  size(); new ResizeObserver(size).observe(stage);
+  buildPanels(); wire(); applyPreset("Inside");
+  frame(visibleBuilding(), [-1,-1.15,.85]);
+  $("msg").textContent = "";
+  buildPresentation();
+  (function loop(){ requestAnimationFrame(loop); if(dirty){ dirty = false; renderer.render(scene, camera); } })();
+}
+main().catch(err => { $("msg").textContent = "The model could not load: " + err.message; $("count").textContent = "Load failed"; });
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DC01 structural loads</title>
+<meta name="description" content="Interactive 3D structural load simulation of DC01, a small steel-framed data center in Austin, Texas. Pick weight, south wind, west wind or roof suction, change the wind speed and rack weight, and watch the frame move. An animated sequence compares the frame before and after bracing, bridging and tie-downs, with a check of each part and a tie-down schedule. Also a structural screening or load check dashboard.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101316);--ink:light-dark(#14181c,#eef1f3);--dim:light-dark(#4d565e,#a9b3bb);--line:light-dark(#d3d8dc,#333b42);--sky:light-dark(#dfe7ea,#1a2025);--pick:light-dark(#14181c,#eef1f3);--ok:light-dark(#1f6fb2,#5aa9e6);--near:light-dark(#b87400,#f0b13c);--over:light-dark(#c8202f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "IBM Plex Sans","Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 10px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(25px,2.8vw,34px);line-height:1.1;margin:0 0 8px;font-weight:700;text-wrap:balance}
+h3{font-size:19px;line-height:1.25;margin:0 0 4px;font-weight:600}
+p{margin:0 0 10px;max-width:68ch}.dim{color:var(--dim)}a{color:inherit;text-underline-offset:3px}
+header{padding:22px max(4vw,16px) 18px}
+#stage{background:var(--sky)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 340px;max-width:1500px;margin:auto}
+#view{position:relative;height:min(66vh,640px);min-height:380px;touch-action:pan-y}
+#view canvas{display:block;width:100%;height:100%}
+#say{padding:12px 16px 14px;font-weight:500;font-size:16px;line-height:1.3;min-height:66px}
+#key{position:absolute;left:16px;top:12px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;pointer-events:none}
+#key i,.st i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+#tour{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border-block:1px solid var(--line)}#tour button{border:0;border-radius:0;background:var(--bg);font-size:14px;position:relative;padding:8px 6px 11px;min-height:56px}#tour button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}#tour i{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--ok)}
+#ctl{background:var(--bg);padding:18px max(18px,1.4vw);display:grid;gap:14px;align-content:start;border-left:1px solid var(--line)}
+fieldset{border:0;padding:0;margin:0}legend,.lab{font-size:14px;color:var(--dim);padding:0;margin-bottom:5px;display:flex;justify-content:space-between;width:100%}
+.lab b{color:var(--ink);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.seg.three{grid-template-columns:repeat(3,1fr)}
+button{font:500 15px/1.15 "IBM Plex Sans","Segoe UI",sans-serif;min-height:44px;border:1px solid var(--line);background:none;color:inherit;border-radius:4px;cursor:pointer;padding:4px 8px}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--pick);color:var(--bg);border-color:var(--pick)}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--ink)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:16px;line-height:1.2}.chk input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:8px 40px;padding:16px 0;border-top:1px solid var(--line)}
+.row p{font-size:15.5px;margin:0;line-height:1.4}.ln{display:grid;grid-template-columns:52px minmax(0,1fr) 58px 88px;gap:10px;align-items:center;margin-bottom:6px;font-size:15px}
+.ln b{text-align:right;color:var(--c);font-size:18px;font-variant-numeric:tabular-nums}.ln em{font-style:normal;font-size:14px;color:var(--c)}
+.bar{height:16px;background:var(--sky);position:relative}.bar i{position:absolute;inset:0 auto 0 0;background:var(--c)}.bar u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.row small{display:block;font-size:14px;color:var(--dim);margin-top:4px;line-height:1.35}
+#fix{background:light-dark(#14181c,#1b2126);color:#eef1f3}#fix .dim{color:#b4bec6}
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:14px}
+.fx article{border-top:1px solid #465058;padding:16px 0 20px}.fx p{font-size:16px;margin-bottom:6px}.fx b{font-weight:600}
+.ba{color:#ffd9a0;font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}td,th{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid var(--line)}th{font-weight:600}tbody th{width:34%}
+ul{margin:0;padding-left:19px;max-width:68ch}li{margin-bottom:7px}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}#ctl{border-left:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}#view{height:52vh;min-height:330px}.two,.fx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#tour{display:flex;overflow-x:auto}#tour button{flex:0 0 112px}#ctl{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.ln{grid-template-columns:50px minmax(0,1fr) 58px}.ln em{display:none}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-top:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td:first-child{font-weight:700}.stack td:nth-child(3)::before{content:'Uplift: '}}
+h1{font-size:clamp(24px,2.6vw,32px)}h2{font-size:clamp(22px,2.2vw,28px)}#view{height:600px;min-height:0}
+@media(max-width:900px){#view{height:400px}}
+</style></head><body>
+<script src="../friendly.js"></script><script src="../embedded.js"></script>
+<header><div class="in"><h1>Braces and tie-downs steady DC01 in an Austin storm</h1>
+<p>This small steel data center always held its own weight. In a design wind, though, its roof would sway too far, its joists could buckle, and nothing anchored its posts. The animation shows the frame before and after the updates now in the Revit model. <strong>Preliminary screening, not an engineer’s design or a code compliance check.</strong></p></div></header>
+<main>
+<section id="stage" aria-label="3D load simulation"><div class="work">
+<div><div id="view"><div id="key"><span style="--c:var(--ok)"><i></i>Within limit</span><span style="--c:var(--near)"><i></i>Close, 85 to 100%</span><span style="--c:var(--over)"><i></i>Over limit</span><span>Dots follow the force to the ground</span></div></div><div id="tour" role="group" aria-label="Animation steps"></div><div id="say">Loading the 3D model…</div></div>
+<div id="ctl">
+<fieldset><legend>Load</legend><div class="seg" id="case"></div></fieldset>
+<fieldset><legend>Design</legend><div class="seg" id="fixs"></div></fieldset>
+<fieldset><legend>Building importance (sets the wind)</legend><div class="seg three" id="rc"></div></fieldset>
+<fieldset><legend>Surroundings</legend><div class="seg" id="exp"></div></fieldset>
+<label class="chk" for="open"><input type="checkbox" id="open">Vents stuck open in the storm</label>
+<div><label class="lab" for="rack">Weight of each rack<b id="rackv"></b></label><input type="range" id="rack" min="1500" max="5000" step="100"></div>
+<div><label class="lab" for="mag">Movement drawn larger by<b id="magv"></b></label><input type="range" id="mag" min="1" max="30" step="1"></div>
+<div class="seg"><button id="play" aria-pressed="false">Pause</button><button id="cut" aria-pressed="false">Hide walls</button></div>
+</div></div></section>
+
+<section class="band"><div class="in"><h2 id="sum"></h2><p class="dim">Each bar shows how much of the limit is used. The mark at 100% is the most that part should carry or move. The bars follow the wind, vent and rack settings above and use the worst load on each part. <b id="storm"></b></p>
+<div id="rows"></div></div></section>
+
+<section class="band" id="fix"><div class="in"><h2>What was added to the Revit model</h2><p class="dim">Sizes are starting points for a structural engineer.</p><div class="fx">
+<article><h3>Three diagonal braces</h3><p>HSS4×4×1/4 steel tubes in the west wall, beside the office and power room wall, and in the east wall. They come with four new posts and replace six short knee braces.</p></article>
+<article><h3>Joist bridging</h3><p>Three rows of steel angle along the bottoms of all eight roof joists, 5-1/2 ft apart, so they can’t buckle sideways when the roof lifts.</p></article>
+<article><h3>Window and vent framing</h3><p>A 3×3×1/4 steel tube each side of the three large windows, and doubled studs beside the eight wall vents, with a header and sill at each.</p></article>
+<article><h3>Storm-rated vents</h3><p>All 11 vents now call for storm-rated louvers, dampers and hoods, with dampers that spring shut. Products are not selected. Try “Vents stuck open” above to see why closing matters.</p></article>
+<article><h3>Tie-downs</h3><p>Base plates and anchor rods at every post, plus connections at the joists, beams and roof vents. They were sized for the harshest setting here: 119 mph, open land, vents stuck open.</p></article>
+<article><h3>Deeper yard screen footings</h3><p>From 2 ft to 6 ft 6 in at the generator screens, and to 5 ft at the heat pump screens.</p></article></div></div></section>
+
+<section class="band"><div class="in"><h2>Tie-down schedule</h2><p class="dim">Loads are strength-level kip (1 kip is 1,000 lb), per post, joist end or hood unless noted.</p><table class="stack"><thead><tr><th>Mark</th><th>Where</th><th>Uplift</th><th>What holds it</th></tr></thead><tbody>
+<tr><td>TD-1</td><td>Typical posts</td><td>Up to 5.9</td><td>10 × 8 × 3/4 in plate, two 3/4 in anchors, 12 in into the foundation strip</td></tr>
+<tr><td>TD-2</td><td>Existing posts carrying a brace</td><td>Up to 10.2</td><td>10 × 8 × 1 in plate, four 3/4 in anchors, 14 in deep</td></tr>
+<tr><td>TD-3</td><td>New brace posts</td><td>Up to 9.0, with up to 7.6 sideways</td><td>12 × 12 × 1 in plate, four 3/4 in anchors, 14 in deep</td></tr>
+<tr><td>TD-4</td><td>Joist seats</td><td>Up to 3.5</td><td>Fillet welds each side, 1/8 in by 2-1/2 in long</td></tr>
+<tr><td>TD-5</td><td>Post heads and beam ends</td><td>Up to 5.9</td><td>1/4 in cap plate, four 5/8 in bolts</td></tr>
+<tr><td>TD-6</td><td>Roof vent hoods and exhaust fan curb</td><td>0.7, and 0.6 sideways</td><td>Eight steel angle clips each</td></tr>
+<tr><td>TD-7</td><td>Wall stud tracks</td><td>0.25 per foot, sideways</td><td>3/8 in screw anchors every 24 in</td></tr>
+<tr><td>TD-8</td><td>Roof deck</td><td>75 psf rating</td><td>20 gauge or heavier, closer fasteners at edges and corners</td></tr>
+<tr><td>TD-9</td><td>14 outdoor heat pumps</td><td>About 0.6 per anchor</td><td>Four 1/2 in anchors each</td></tr></tbody></table></div></section>
+
+<section class="band" style="padding-top:0"><div class="in"><h2>Still open</h2><ul>
+<li><b>Soil:</b> East Austin has highly expansive clay. Borings may call for drilled piers or a stiffened slab, which would change the anchors.</li>
+<li><b>Engineering:</b> a structural engineer needs to verify sizes, welds, bolts, anchor breakout and the roof deck as the element that carries wind to the braces.</li>
+<li><b>Yard:</b> one generator screen post moved 14 in to clear a buried feeder. The post next to it now carries a longer bay and needs checking.</li>
+<li><b>Harshest storm:</b> with vents stuck open on open land at 114 mph or more, the wall studs are still overloaded.</li></ul></div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Loads used for Austin</h2><table><tbody id="loads"></tbody></table></div>
+<div><h2>What had to be assumed</h2><p>The Revit model has shapes but few structural properties, so these are guesses:</p><ul>
+<li><b>Posts:</b> drawn as solid 5.9 × 2.8 in bars with no steel size. Checked as HSS6×3×1/4 tube.</li>
+<li><b>Post bases:</b> pinned, even with the new anchors. <span id="fixed"></span></li>
+<li><b>Wall studs:</b> 3-1/4 in deep, 16 gauge, 16 in apart, to fit the empty space in the wall.</li>
+<li><b>Roof deck:</b> 1-1/2 in deep, 20 gauge. Typical 45 psf uplift rating before, the specified 75 psf now.</li>
+<li><b>Joists:</b> 14K4 as modeled. Their strength when lifted is my estimate. The joist supplier sets the real value.</li>
+<li><b>Roof weight:</b> 20 psf for carrying checks, 10 psf when resisting uplift, plus 50 lb/ft per cable tray and 350 lb per roof vent.</li>
+<li><b>Soil:</b> 1,500 psf bearing, with no borings taken and no site chosen.</li></ul>
+<p style="margin-top:12px"><b>Not checked:</b> welds and bolts, deck stiffness as a whole, slab reinforcement, wall panel spans, glass, canopies, gutters, tornado loads, fire, lifting or transport of prefabricated parts, and the generator anchors.</p></div>
+<div><h2>How it works</h2><p>Geometry comes from the December 28 model export, plus the coordinates of the new steel read from the updated Revit file. Details such as gusset plates are left out. Wind follows the ASCE 7-22 method, which Austin’s adopted 2024 building code uses. Before, the frame is solved as a 2D steel frame on each line that had knee braces. After, each diagonal brace is solved the same way, with the roof sharing wind by floor area. Movement is a first-order estimate at 42% of the design wind pressure, about a 10-year storm.</p></div>
+<div><h2>Sources</h2><ul>
+<li><a href="https://www.austintexas.gov/development-services/building-technical-codes">City of Austin technical codes</a></li>
+<li>Wind speed: map ranges from <a href="https://windload.solutions/cities/austin-wind-load-requirements">Windload Solutions</a> and <a href="https://windloadcalc.com/texas-wind-load-calculator/">WindLoadCalc</a> for normal importance. The two higher speeds are my estimates. Confirm all three on the <a href="https://ascehazardtool.org/">ASCE Hazard Tool</a> once a site is chosen.</li>
+<li><a href="https://earthquake.usgs.gov/ws/designmaps/asce7-22.json?latitude=30.28&longitude=-97.65&riskCategory=IV&siteClass=D&title=x">USGS seismic values, East Austin</a></li>
+<li><a href="https://hdsc.nws.noaa.gov/pfds/">NOAA Atlas 14 rainfall</a></li>
+<li><a href="https://vulcraft.com/catalogs/JoistGirder/Load_Tables_ASD_K-Series.pdf">Vulcraft K-series joist tables</a></li>
+<li><a href="https://www.floridabuilding.org/upload/PR_Tech_Docs/FL9942_R9_AE_1_1.5B_PLB_SteelRoofDeck_EVALREPORT.pdf">Roof deck uplift ratings, Florida approval FL9942</a></li>
+<li><a href="https://www.austintexas.gov/sites/default/files/files/Colony_Park/Feasibility_Study-Colony_attachments.pdf">Colony Park study, East Austin clay soils</a></li></ul></div>
+</div></section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="geo.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
